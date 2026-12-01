@@ -249,7 +249,7 @@ footer p{margin:4px 0;color:#f1d9c9}
 /* marquee */
 .bl-h{font-size:clamp(34px,10vw,44px);margin:0;color:var(--cream)}
 .marq{position:relative;overflow:hidden;margin:16px 0;padding:14px 0;border-top:1px solid rgba(231,201,131,.45);border-bottom:1px solid rgba(231,201,131,.45);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.track{display:flex;width:max-content;padding-left:8vw;animation:mq 18s linear infinite;animation-play-state:paused;will-change:transform;backface-visibility:hidden}
+.track{display:flex;width:max-content;padding-left:8vw;animation:mq 36s linear infinite;animation-play-state:paused;will-change:transform;backface-visibility:hidden}
 .track.run{animation-play-state:running}
 .track span{white-space:nowrap;font:600 21px "Cormorant Garamond",serif;color:var(--cream);padding:0 22px;position:relative}
 .track span::after{content:"";position:absolute;right:-4px;top:50%;width:7px;height:7px;margin-top:-3px;rotate:45deg;background:var(--gold2)}
@@ -266,6 +266,9 @@ footer .names2{font-size:clamp(40px,11vw,52px)}
 
 @media (min-width:700px){.frame{width:360px}}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;translate:none;transition:none}#seal svg,.lamp,.cue b{animation:none}.card,.flap{transition-duration:.3s}}
+.track span.gap{margin-right:90px}
+.track span.gap::after{display:none}
+.marq{contain:paint}.track{transform:translate3d(0,0,0);-webkit-font-smoothing:antialiased}
 </style>
 <noscript><style>#intro,#pt{display:none!important}body.locked{position:static;overflow:auto}.rv,.v{opacity:1!important;visibility:visible!important;transform:none!important}.v{grid-area:auto!important;margin-bottom:40px!important}#rsvp form{display:none}</style></noscript>
 </head>
@@ -650,9 +653,9 @@ f.addEventListener('submit',async e=>{
 /* blessings marquee: duplicate for seamless loop */
 const tr=$('#track');tr.innerHTML+=tr.innerHTML;[...tr.children].slice(tr.children.length/2).forEach(c=>c.setAttribute('aria-hidden','true'));
 new IntersectionObserver(es=>es.forEach(e=>{
-  if(e.isIntersecting){tr.style.animation='none';void tr.offsetWidth;tr.style.animation='';tr.classList.add('run')}
-  else tr.classList.remove('run');
-}),{threshold:.6}).observe($('.marq'));
+  if(e.isIntersecting)tr.classList.add('run');
+  else{tr.classList.remove('run');tr.style.animation='none';void tr.offsetWidth;tr.style.animation=''}
+}),{threshold:0}).observe($('.marq'));
 
 /* petals */
 const pc=$('#pt'),px=pc.getContext('2d');let W,H;
@@ -705,12 +708,16 @@ function frame(now){
   }
   if(now-last>4000)tx=innerWidth*(.5+.35*Math.sin(t*.4));
   lx+=(tx-lx)*.1;
-  root.style.setProperty('--gx',(lx/innerWidth*100).toFixed(1)+'%');
+  {const g=(lx/innerWidth*100).toFixed(0);if(g!==frame.g&&!(tr.classList.contains('run')&&now-last>4000)){frame.g=g;root.style.setProperty('--gx',g+'%')}}
   petalsStep(t);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 })();
+</script>
+<script>
+(()=>{const t=document.getElementById('track');if(!t)return;const k=[...t.children],h=k.length/2;
+ if(Number.isInteger(h)&&h>0){k[h-1].classList.add('gap');k[k.length-1].classList.add('gap')}})();
 </script>
 </body>
 </html>
