@@ -9,7 +9,7 @@
 <meta property="og:title" content="Aziz & Yasmin · Engagement Invitation">
 <meta property="og:description" content="Saturday 19 December 2026 · 11:00 AM onwards · AR Convention, Guntur">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://YOUR-GITHUB-USERNAME.github.io/Aziz-Yasmin/preview.jpg">
+<meta property="og:image" content="https://aziz-yasmin.github.io/preview.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -330,7 +330,7 @@ footer .names2{font-size:clamp(40px,11vw,52px)}
 
     <div class="bless rv">
       <span>With the duas and blessings of</span>
-      <b>Late Mr Jaffar Shaik</b>
+      <b>Late Mr Shaik Jaffar</b>
       <b>&amp; Late Mrs Arshutunnisa Begum</b>
       <small>May Allah grant them Jannatul Firdaus</small>
     </div>
@@ -491,7 +491,7 @@ footer .names2{font-size:clamp(40px,11vw,52px)}
 /* ================= CONFIG — edit these ================= */
 const CONFIG = {
   // Public link of the invitation once hosted (used for the WhatsApp share button).
-  siteUrl: "https://YOUR-GITHUB-USERNAME.github.io/Aziz-Yasmin/",
+  siteUrl: "https://aziz-yasmin.github.io/",
 
   // HOW WISHES REACH YOU — fill in what you want; anything left empty is skipped.
   // 1) Email via Web3Forms (free, no server): get an access key at web3forms.com for each of you.
@@ -526,7 +526,7 @@ $('#amap').href=`https://maps.apple.com/?q=${enc(CONFIG.venueQuery)}`;
  if(apple&&own){c.href='event.ics';c.removeAttribute('target')}else c.href=gUrl;}
 
 /* share on WhatsApp */
-{const u=location.protocol.startsWith('http')&&!/claude|anthropic/.test(location.hostname)?location.origin+location.pathname:CONFIG.siteUrl;
+{const u=CONFIG.siteUrl;
  $('#share').href='https://wa.me/?text='+enc(`You’re invited to the engagement of Aziz & Yasmin 💍\nSaturday, 19 December 2026 · 11:00 AM onwards\nAR Convention, Ponnur Road, Guntur\n\n${u}`);}
 
 /* light follows finger -> gold & red sheen */
