@@ -244,7 +244,7 @@ footer p{margin:4px 0;color:#f1d9c9}
 .band .note b{color:var(--cream);font-size:19px}
 .drow span,.tile h3,.band .note b{font-variant-numeric:lining-nums}
 .pills span{line-height:1.25;padding:8px}
-.pills.to{margin-top:18px}
+.pills.to{margin-top:18px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .pills.to legend{font-weight:700;font-size:17px;margin:0 0 6px}
 /* marquee */
 .bl-h{font-size:clamp(34px,10vw,44px);margin:0;color:var(--cream)}
@@ -457,6 +457,7 @@ footer .names2{font-size:clamp(40px,11vw,52px)}
           <legend>Send your message to</legend>
           <label><input type="radio" name="to" value="aziz" checked><span>Aziz</span></label>
           <label><input type="radio" name="to" value="yasmin"><span>Yasmin</span></label>
+          <label><input type="radio" name="to" value="both"><span>Both</span></label>
         </fieldset>
         <label for="nm">Your name</label>
         <input type="text" id="nm" name="name" autocomplete="name" placeholder="Your name">
@@ -584,9 +585,10 @@ tick();setInterval(tick,1000);
 /* duas / replies: Web3Forms email -> own server -> WhatsApp */
 const f=$('#f'),nm=$('#nm'),msg=$('#msg'),err=$('#err'),send=$('#send');
 const pick=n=>f.querySelector(`input[name=${n}]:checked`).value;
-const who=()=>pick('to')==='yasmin'?'Yasmin':'Aziz';
-const w3key=()=>pick('to')==='yasmin'?CONFIG.web3formsKeyYasmin:CONFIG.web3formsKeyAziz;
-const waNum=()=>String(pick('to')==='yasmin'?CONFIG.whatsappYasmin:CONFIG.whatsappAziz).replace(/\D/g,'');
+const who=()=>({yasmin:'Yasmin',both:'Aziz & Yasmin'})[pick('to')]||'Aziz';
+const w3keys=()=>(pick('to')==='both'?[CONFIG.web3formsKeyAziz,CONFIG.web3formsKeyYasmin]:[pick('to')==='yasmin'?CONFIG.web3formsKeyYasmin:CONFIG.web3formsKeyAziz]).filter(Boolean);
+const w3key=()=>w3keys()[0]||'';
+const waNum=()=>pick('to')==='both'?'':String(pick('to')==='yasmin'?CONFIG.whatsappYasmin:CONFIG.whatsappAziz).replace(/\D/g,'');
 const onOwnServer=location.protocol.startsWith('http')&&!/github\.io|claude|anthropic|netlify|pages\.dev|vercel/.test(location.hostname);
 const mode=()=>CONFIG.workerUrl?'worker':w3key()?'email':onOwnServer?'server':'whatsapp';
 const data=()=>({to:pick('to'),name:nm.value.trim(),attending:pick('att'),message:msg.value.trim(),website:$('#hp').value,submittedAt:new Date().toISOString()});
@@ -597,7 +599,7 @@ const syncBtn=()=>{
   const m=mode();send.textContent=m==='whatsapp'?`Send to ${who()} on WhatsApp`:`Send to ${who()}`;
   const showWa=m!=='whatsapp'&&!!waNum();wa2.hidden=!showWa;
   if(showWa){wa2.querySelector('span').textContent=`Or send to ${who()} on WhatsApp`;wa2.href=waHref()}
-  $('#howto').textContent=showWa?'“Send” delivers your wish privately. Prefer WhatsApp? Use the second button.':'';
+  $('#howto').textContent=showWa?'“Send” delivers your wish privately. Prefer WhatsApp? Use the second button.':(pick('to')==='both'&&m!=='whatsapp'?'Your wish will reach both Aziz and Yasmin.':'');
   if(nm.value.trim())err.hidden=true};
 wa2.addEventListener('click',e=>{
   if(!nm.value.trim()){e.preventDefault();err.textContent='Please add your name first.';err.hidden=false;nm.focus();return}
@@ -605,7 +607,7 @@ wa2.addEventListener('click',e=>{
 f.addEventListener('change',syncBtn);f.addEventListener('input',syncBtn);syncBtn();
 function thank(d){
   shower(34);f.hidden=true;$('#thanks').hidden=false;
-  $('#thx').textContent=d.attending==='yes'?`${d.name}, your message is on its way to ${d.to==='yasmin'?'Yasmin':'Aziz'}. We can’t wait to celebrate with you.`:`${d.name}, thank you so much for your kind duas. We’ll miss you on the day, and your love and blessings mean so much to us.`;
+  $('#thx').textContent=d.attending==='yes'?`${d.name}, your message is on its way to ${({yasmin:'Yasmin',both:'Aziz & Yasmin'})[d.to]||'Aziz'}. We can’t wait to celebrate with you.`:`${d.name}, thank you so much for your kind duas. We’ll miss you on the day, and your love and blessings mean so much to us.`;
 }
 f.addEventListener('submit',async e=>{
   e.preventDefault();
@@ -619,10 +621,11 @@ f.addEventListener('submit',async e=>{
       r=await fetch(CONFIG.workerUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
       const j=await r.json().catch(()=>({}));if(!r.ok||j.ok===false)throw 0;
     }else if(mode()==='email'){
-      r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
-        body:JSON.stringify({access_key:w3key(),subject:`💌 New wish for ${who()} from ${d.name}`,from_name:'Aziz & Yasmin invitation',
-          Name:d.name,Reply:d.attending==='yes'?'Insha’Allah, attending':'Sending duas from afar',Message:d.message||'(no message)'})});
-      const j=await r.json().catch(()=>({}));if(!r.ok||j.success===false)throw 0;
+      const res=await Promise.allSettled(w3keys().map(k=>fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+        body:JSON.stringify({access_key:k,subject:`💌 New wish for ${who()} from ${d.name}`,from_name:'Aziz & Yasmin invitation',
+          Name:d.name,To:who(),Reply:d.attending==='yes'?'Insha’Allah, attending':'Sending duas from afar',Message:d.message||'(no message)'})})
+        .then(async x=>{const j=await x.json().catch(()=>({}));if(!x.ok||j.success===false)throw 0;})));
+      if(!res.some(x=>x.status==='fulfilled'))throw 0;
     }else{
       r=await fetch(CONFIG.rsvpEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});if(!r.ok)throw 0;
     }
